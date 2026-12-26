@@ -460,11 +460,13 @@ export default class DateHelper {
   };
 
   /**
-   * Returns a new instance representing "yesterday" from this instance.
+   * Returns a new instance on the previous local calendar day (DST-aware).
    * @returns {DateHelper}
    */
   getYesterday = (): DateHelper => {
-    return new DateHelper(this.toMs() - DateHelper.timeDelta());
+    const yesterday = new Date(this.toMs());
+    yesterday.setDate(yesterday.getDate() - 1);
+    return new DateHelper(yesterday.getTime());
   };
 
   /**

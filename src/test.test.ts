@@ -24,3 +24,43 @@ describe("datehelper", () => {
     expect(dh.getDisplayDate()).toEqual("01 มีนาคม 2567");
   });
 });
+
+describe("getYesterday", () => {
+  const inNewYork = (run: () => void) => {
+    const previousTZ = process.env.TZ;
+    const previousZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    try {
+      process.env.TZ = "America/New_York";
+      run();
+    } finally {
+      process.env.TZ = previousTZ ?? previousZone;
+      if (previousTZ === undefined) delete process.env.TZ;
+    }
+  };
+
+  it("returns the previous local date across the spring DST transition", () => {
+    inNewYork(() => {
+      const current = new DateHelper("2024-03-11T00:30:00");
+      const yesterday = current.getYesterday();
+
+      expect(yesterday.toDateTuple()).toEqual([2024, 3, 10]);
+      expect(yesterday.toTimeObject()).toEqual({ hour: 0, minute: 30 });
+      expect(current.toDateTuple()).toEqual([2024, 3, 11]);
+    });
+  });
+
+  it("returns the previous local date across the autumn DST transition", () => {
+    inNewYork(() => {
+      const current = new DateHelper("2024-11-03T23:30:00");
+      const yesterday = current.getYesterday();
+
+      expect(yesterday.toDateTuple()).toEqual([2024, 11, 2]);
+      expect(yesterday.toTimeObject()).toEqual({ hour: 23, minute: 30 });
+    });
+  });
+
+  it("handles month and year boundaries", () => {
+    const current = new DateHelper("2024-01-01T12:30:00");
+    expect(current.getYesterday().toDateTuple()).toEqual([2023, 12, 31]);
+  });
+});
